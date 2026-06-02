@@ -1,0 +1,1165 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Sostenibilità - Redattore Green 360</title>
+    <script>
+        // Rileva dinamicamente l'URL del server di anteprima per risolvere i percorsi delle immagini locali nel browser
+        (function() {
+            let basePath = '';
+            try {
+                if (window.parent && window.parent.location && window.parent.location.href) {
+                    basePath = window.parent.location.href.substring(0, window.parent.location.href.lastIndexOf('/') + 1);
+                }
+            } catch (e) {
+                if (document.referrer) {
+                    try {
+                        basePath = document.referrer.substring(0, document.referrer.lastIndexOf('/') + 1);
+                    } catch(err) {
+                        basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+                    }
+                } else {
+                    basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+                }
+            }
+            if (basePath && !basePath.startsWith('blob:') && !basePath.startsWith('about:')) {
+                const baseNode = document.createElement('base');
+                baseNode.href = basePath;
+                document.head.appendChild(baseNode);
+            }
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #10b981;
+            color: #059669;
+            font-weight: 600;
+        }
+
+        .modal-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .pulse-slow {
+            animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Nascondi scrollbar per elementi scrollabili */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center">
+                    <!-- Tentativo di caricamento del logo ufficiale con fallback vettoriale dinamico se non disponibile -->
+                    <img src="LOGO_REDATTORE_GREEN_UFFICIALE.png" alt="Logo Redattore Green 360" class="h-12 w-auto" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');">
+                    <div id="logo-fallback" class="hidden flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center border border-emerald-100 shadow-sm text-emerald-600">
+                            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21.5 12a9.5 9.5 0 1 1-2.25-6.12M21.5 2v5h-5"/>
+                                <path d="M12 7c-1.5 1-3 2.5-3 5s1 3.5 3 3.5 3-1 3-3.5-1.5-4-3-5z" fill="currentColor" fill-opacity="0.15"/>
+                                <path d="M12 9v4"/>
+                            </svg>
+                        </div>
+                        <span class="text-lg font-bold text-emerald-800 tracking-tight">Redattore <span class="text-emerald-500">Green 360</span></span>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <h1 class="text-xl font-bold text-emerald-800 leading-tight">Update Sostenibilità</h1>
+                    <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold">I fatti della settimana - 01 Giugno 2026</p>
+                </div>
+            </div>
+            <div class="hidden md:block text-right">
+                <span class="text-sm font-medium text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 italic">
+                    "Riconnettere comunità e natura"
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <section class="mb-12">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-8">
+                <div class="flex-1">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4 tracking-tight">L'urgenza della transizione, tra dati e innovazione</h2>
+                    <p class="text-slate-600 leading-relaxed mb-4">
+                        Benvenuti all'appuntamento settimanale di <strong>Redattore Green 360</strong>. Questa settimana analizziamo un ecosistema di notizie che dimostra l'interconnessione profonda tra crisi climatica e risposte comunitarie. Dalla prima ondata di calore record dell'anno alla chimica verde dell'Unione Europea, esploriamo come la scienza e la partecipazione possano guidarci verso un futuro resiliente.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-lg font-medium">🌡️ Clima</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-lg font-medium">🚴 Mobilità</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-lg font-medium">🧪 Ricerca</span>
+                        <span class="px-3 py-1 bg-slate-100 text-slate-600 text-xs rounded-lg font-medium">🧬 Biodiversità</span>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3 bg-emerald-900 rounded-xl p-6 text-white">
+                    <p class="text-sm italic opacity-80 mb-2">"La transizione non si misura solo in gigawatt, ma nella capacità di riconnettere le comunità ai ritmi della natura."</p>
+                    <hr class="border-emerald-700 my-4">
+                    <div class="text-xs font-mono uppercase tracking-tighter opacity-60">
+                        Impronta CO2 Rassegna: 1.8g
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="clima" class="mb-12 scroll-mt-24">
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex flex-col lg:flex-row gap-10">
+                    <div class="lg:w-1/2">
+                        <div class="flex items-center space-x-2 mb-4">
+                            <span class="text-2xl">🌡️</span>
+                            <h3 class="text-2xl font-bold text-slate-800">Cambiamento Climatico: Maggio da Record</h3>
+                        </div>
+                        <p class="text-slate-600 mb-6 leading-relaxed">
+                            Il passaggio a giugno 2026 ha sancito l'arrivo sull'Italia della prima intensa ondata di calore. Masse d'aria subtropicale hanno spinto le temperature oltre i <strong>35°C</strong>. La stazione di Moncalieri (TO) ha registrato un valore scioccante di <strong>38.2°C</strong>, mai visto a maggio in serie ultracentenarie.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-orange-50 border-l-4 border-orange-400 rounded-r-lg">
+                                <h4 class="font-bold text-orange-800 text-sm uppercase">Alert Ministeriale</h4>
+                                <p class="text-orange-700 text-sm leading-snug">
+                                    Il Ministero della Salute ha attivato il <strong>Bollino Rosso</strong> per Torino, Bologna, Firenze e Roma già dal 28 maggio. Emergenza storicamente tipica di luglio/agosto.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <p class="text-xs text-slate-500 italic">
+                                    Fonte: <strong>Greenme.it</strong>, CNR-ISAC e Società Meteorologica Italiana.
+                                </p>
+                                <button onclick="openDetail('clima')" class="px-4 py-2 bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 text-xs font-bold rounded-lg transition-colors uppercase tracking-widest">Approfondisci</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2 flex flex-col justify-center">
+                        <h4 class="text-center font-semibold text-slate-700 mb-4 text-sm">Serie Storica Anomalie Termiche - Mese di Maggio</h4>
+                        <div class="chart-container">
+                            <canvas id="climateChart"></canvas>
+                        </div>
+                        <p class="text-[10px] text-center text-slate-400 mt-4 uppercase tracking-widest">
+                            Valori in scarto (°C) rispetto alla norma climatica
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="bg-slate-50 flex border-b border-slate-200 overflow-x-auto no-scrollbar">
+                    <button onclick="switchTab('mobilita')" id="btn-mobilita" class="flex-none px-6 py-4 text-sm font-medium text-slate-500 hover:text-emerald-600 transition-all tab-active">🚴 Mobilità</button>
+                    <button onclick="switchTab('circolarita')" id="btn-circolarita" class="flex-none px-6 py-4 text-sm font-medium text-slate-500 hover:text-emerald-600 transition-all">🧼 Circolarità</button>
+                    <button onclick="switchTab('innovazione')" id="btn-innovazione" class="flex-none px-6 py-4 text-sm font-medium text-slate-500 hover:text-emerald-600 transition-all">🧪 Innovazione</button>
+                    <button onclick="switchTab('biodiversita')" id="btn-biodiversita" class="flex-none px-6 py-4 text-sm font-medium text-slate-500 hover:text-emerald-600 transition-all">🦦 Biodiversità</button>
+                </div>
+
+                <!-- Contenuto Tab -->
+                <div id="tab-content" class="p-8 fade-in min-h-[400px]">
+                    <!-- Il contenuto viene iniettato via JS -->
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 flex items-center space-x-2">
+                <span class="text-emerald-600">✨</span>
+                <span>Centro Intelligenza Artificiale Gemini 360</span>
+            </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Chatbot Interattivo con l'Editor - Ampliato a 650px -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[650px]">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 text-lg">💬</div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 leading-tight">Chiedi all'Editor IA</h3>
+                                <p class="text-xs text-slate-400">Analisi e consigli di sostenibilità su misura</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Messaggi Chat -->
+                    <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 p-2 no-scrollbar">
+                        <div class="bg-slate-50 p-3 rounded-2xl max-w-[85%] text-sm text-slate-600">
+                            Ciao! Sono l'esperto ecologico virtuale di Redattore Green. Chiedimi qualsiasi cosa sulla transizione ecologica, sui dati termici o su come migliorare l'impatto ambientale della tua vita quotidiana!
+                        </div>
+                    </div>
+                    <!-- Input Chat -->
+                    <div class="mt-4 flex items-center space-x-2">
+                        <input id="chat-input" type="text" placeholder="Scrivi la tua domanda ambientale..." class="flex-1 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                        <button onclick="sendChatMessage()" class="p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Eco-Action Planner - Ampliato a 650px -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[650px]">
+                    <div class="flex items-center space-x-3 border-b border-slate-100 pb-4 mb-4">
+                        <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 text-lg">🌱</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 leading-tight">Eco-Action Planner</h3>
+                            <p class="text-xs text-slate-400">Crea il tuo piano d'azione ecologico personalizzato</p>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-y-auto pr-1 space-y-4 no-scrollbar">
+                        <div class="space-y-3" id="planner-form">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Qual è la tua abitudine quotidiana meno sostenibile?</label>
+                                <input id="planner-habit" type="text" placeholder="Esempio: Uso troppo l'auto per andare al lavoro (10 km)" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Qual è il tuo livello attuale di impegno ecologico?</label>
+                                <select id="planner-level" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+                                    <option value="Principiante">Principiante (Piccoli passi senza stress)</option>
+                                    <option value="Intermedio">Intermedio (Disposto a cambiare alcune abitudini)</option>
+                                    <option value="Avanzato">Eco-Warrior (Voglio azzerare il mio impatto)</option>
+                                </select>
+                            </div>
+                            <button onclick="generateGreenPlan()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase tracking-widest shadow-md hover:shadow-lg transition-all">Genera Piano d'Azione</button>
+                        </div>
+                        <div id="planner-loading" class="hidden flex flex-col items-center justify-center py-20 space-y-3">
+                            <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                            <p class="text-xs text-slate-500 font-medium animate-pulse">Sviluppando strategie ecologiche su misura...</p>
+                        </div>
+                        <div id="planner-result" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-100 text-sm text-slate-600 whitespace-pre-line leading-relaxed">
+                            <!-- Iniezione piano d'azione -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="mb-12 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- AI Dynamic Quiz (JSON Schema) - Ampliato a 650px -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[650px]">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600 text-lg">💡</div>
+                        <div>
+                            <h3 class="font-bold text-slate-800 leading-tight">Eco-Quiz Dinamico</h3>
+                            <p class="text-xs text-slate-400">Generato e corretto dall'Intelligenza Artificiale</p>
+                        </div>
+                    </div>
+                    <button onclick="generateQuiz()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold rounded-lg text-2xs uppercase tracking-wider transition-colors">Rigenera Quiz</button>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto no-scrollbar" id="quiz-container">
+                    <div id="quiz-loading" class="hidden flex flex-col items-center justify-center py-28 space-y-3">
+                        <div class="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+                        <p class="text-xs text-slate-500 font-medium animate-pulse">Generando domande basate sui dati scientifici correnti...</p>
+                    </div>
+                    <div id="quiz-start" class="flex flex-col items-center justify-center text-center py-24 space-y-4">
+                        <p class="text-slate-500 text-sm max-w-sm">Metti alla prova la tua preparazione climatica ed ecologica con domande generate dinamicamente da Gemini.</p>
+                        <button onclick="generateQuiz()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs uppercase tracking-widest shadow-md transition-all">Inizia il Quiz</button>
+                    </div>
+                    <div id="quiz-content" class="hidden space-y-4">
+                        <!-- Domande iniettate -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Image Studio (Imagen 4.0) - Ampliato a 650px -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col h-[650px]">
+                <div class="flex items-center space-x-3 border-b border-slate-100 pb-4 mb-4">
+                    <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 text-lg">🎨</div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 leading-tight">AI Image Studio</h3>
+                        <p class="text-xs text-slate-400">Genera illustrazioni professionali sul clima con Imagen 4.0</p>
+                    </div>
+                </div>
+                
+                <div class="flex-1 flex flex-col justify-between min-h-0 relative">
+                    
+                    <!-- Box contenitore immagine ad altezza bloccata e overflow-hidden -->
+                    <div id="image-display-box" class="flex-1 min-h-0 bg-slate-50 rounded-xl border border-slate-100 flex flex-col items-center justify-center overflow-hidden relative">
+                        
+                        <!-- Placeholder iniziale -->
+                        <div id="image-placeholder" class="text-center p-6 space-y-2 z-10">
+                            <span class="text-3xl block">🏞️</span>
+                            <p class="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">Inserisci un prompt ecologico in basso per generare un'illustrazione scientifica o ambientale originale.</p>
+                        </div>
+                        
+                        <!-- Stato di caricamento -->
+                        <div id="image-loading" class="hidden flex flex-col items-center space-y-3 z-10">
+                            <div class="w-10 h-10 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                            <p class="text-xs text-slate-500 font-medium animate-pulse">Disegnando l'ambiente dei tuoi sogni con Imagen 4.0...</p>
+                        </div>
+                        
+                        <!-- Immagine generata (rigidamente confinata come cover assoluta) -->
+                        <img id="generated-image" class="hidden absolute inset-0 w-full h-full object-cover z-0" alt="Illustrazione generata">
+                        
+                        <!-- Overlay di informazioni sull'immagine generata (all'interno del box) -->
+                        <div id="image-info-overlay" class="hidden absolute bottom-0 inset-x-0 bg-slate-900/80 backdrop-blur-sm p-3 text-white text-2xs z-10 flex items-center justify-between">
+                            <span class="truncate pr-4 font-medium" id="image-info-text">Prompt applicato...</span>
+                            <button onclick="downloadGeneratedImage()" class="shrink-0 px-2.5 py-1 bg-white/20 hover:bg-white/30 rounded text-[10px] font-bold uppercase transition-all">Salva</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Barra del prompt separata e rigidamente posizionata alla fine -->
+                    <div class="mt-4 pt-2 border-t border-slate-100 flex items-center space-x-2 bg-white shrink-0 z-10">
+                        <input id="image-prompt" type="text" placeholder="Esempio: a solar panels fields shaped like a green leaf..." class="flex-1 min-w-0 px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all">
+                        <button onclick="generateImage()" class="p-3 bg-purple-600 hover:bg-purple-700 text-white rounded-xl shadow-md transition-all flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+            <div class="bg-emerald-50 p-8 rounded-2xl border border-emerald-100">
+                <h3 class="text-xl font-bold text-emerald-900 mb-4 flex items-center">
+                    <span class="mr-2">📢</span> Call to Action
+                </h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <span class="bg-emerald-200 text-emerald-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 shrink-0">1</span>
+                        <p class="text-emerald-800 text-sm"><strong>Cosmetici Solid:</strong> Controlla le etichette. Evita microplastiche e siliconi. Scegli mica o glitter vegetali.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="bg-emerald-200 text-emerald-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 shrink-0">2</span>
+                        <p class="text-emerald-800 text-sm"><strong>Mobilità Attiva:</strong> Sotto i <strong>3 km</strong>, usa la bici o cammina. Riscopri la lentezza.</p>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="bg-emerald-200 text-emerald-800 rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold mr-3 shrink-0">3</span>
+                        <p class="text-emerald-800 text-sm"><strong>Agroecologia:</strong> Sostieni aziende che rispettano la biodiversità del suolo e le simbiosi naturali.</p>
+                    </li>
+                </ul>
+            </div>
+            <div class="bg-blue-50 p-8 rounded-2xl border border-blue-100">
+                <h3 class="text-xl font-bold text-blue-900 mb-4 flex items-center">
+                    <span class="mr-2">👥</span> Attività di Gruppo
+                </h3>
+                <h4 class="font-bold text-blue-800 mb-2">Mappatura "A Scuola Sicuri"</h4>
+                <p class="text-blue-700 text-sm leading-relaxed mb-4">
+                    Organizzate un sopralluogo nelle ore di punta scolastiche. Registrate barriere, assenza di strisce e velocità eccessive. Create un report per richiedere al Comune una "Strada Scolastica".
+                </p>
+                <div class="bg-white/50 p-3 rounded-lg text-xs text-blue-800 font-medium">
+                    Ispirato alle campagne FIAB "Streets for Kids".
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-200 pt-8 pb-12 text-center">
+            <p class="text-slate-500 text-sm mb-4">
+                Redattore Green 360 è la tua finestra settimanale sulla transizione ecologica.
+            </p>
+            <div class="flex justify-center space-x-4 mb-8">
+                <a href="#" class="text-slate-400 hover:text-emerald-600 transition-colors">Fonti</a>
+                <a href="#" class="text-slate-400 hover:text-emerald-600 transition-colors">Archivio</a>
+                <a href="#" class="text-slate-400 hover:text-emerald-600 transition-colors">Unsubscribe</a>
+            </div>
+            <p class="text-xs text-slate-400 font-mono italic">
+                Emissioni rassegna: 1.8g CO2 eq. compensate virtualmente.
+            </p>
+        </footer>
+
+    </main>
+
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 modal-overlay opacity-0">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden transform scale-95 modal-content">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center space-x-3">
+                    <span id="modal-icon" class="text-2xl">🌱</span>
+                    <h3 id="modal-title" class="text-xl font-bold text-slate-800">Approfondimento</h3>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-lg hover:bg-slate-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Contenuto Modal (con scroll autonomo) -->
+            <div class="flex-1 overflow-y-auto p-6 md:p-8">
+                <!-- Stato di Caricamento -->
+                <div id="modal-loading" class="flex flex-col items-center justify-center py-12 space-y-4">
+                    <div class="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                    <div class="text-center">
+                        <p class="text-slate-700 font-semibold pulse-slow">Connessione ai database scientifici in corso...</p>
+                        <p class="text-xs text-slate-400 mt-1">Interrogazione di Gemini con Google Search Grounding...</p>
+                    </div>
+                </div>
+
+                <!-- Testo dell'Articolo Generato -->
+                <div id="modal-body" class="hidden prose prose-emerald max-w-none text-slate-600 leading-relaxed space-y-4">
+                    <!-- Iniettato dinamicamente -->
+                </div>
+
+                <!-- Fonti di Grounding Web -->
+                <div id="modal-sources" class="hidden mt-8 pt-4 border-t border-slate-100">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Fonti e Riscontri dal Web (Google Search):</h4>
+                    <ul id="sources-list" class="space-y-2 text-sm text-emerald-700">
+                        <!-- Iniettato dinamicamente -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-between items-center">
+                <button onclick="copyToClipboard()" class="px-4 py-2 text-slate-600 hover:text-slate-800 hover:bg-slate-200 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 uppercase tracking-wider">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                    </svg>
+                    <span>Copia Testo</span>
+                </button>
+                <button onclick="closeModal()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all uppercase tracking-widest shadow-md">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getGeminiApiUrl(model, action) {
+            const params = new URLSearchParams({ model, action });
+            return `/api/gemini?${params}`;
+        }
+
+        function getGeminiErrorMessage(error) {
+            const message = error?.message || "Errore sconosciuto.";
+            return message.length > 260 ? `${message.slice(0, 260)}...` : message;
+        }
+
+        function escapeHTML(text) {
+            const element = document.createElement('div');
+            element.innerText = text;
+            return element.innerHTML;
+        }
+
+        // Database dei contenuti (utilizza chiavi interamente in ASCII per prevenire malfunzionamenti di codifica)
+        const contentData = {
+            'clima': {
+                title: 'Cambiamento Climatico: Maggio da Record',
+                icon: '🌡️',
+                image: '',
+                text: `Il passaggio a giugno 2026 ha sancito l'arrivo sull'Italia della prima intensa ondata di calore. Masse d'aria subtropicale hanno spinto le temperature oltre i <strong>35°C</strong>. La stazione di Moncalieri (TO) ha registrato un valore scioccante di <strong>38.2°C</strong>, mai visto a maggio in serie ultracentenarie.<br><br>Il Ministero della Salute ha attivato il <strong>Bollino Rosso</strong> per Torino, Bologna, Firenze e Roma già dal 28 maggio. Si tratta di un'emergenza storicamente più tipica dei mesi di luglio e agosto.`,
+                source: 'Greenme.it, CNR-ISAC e Società Meteorologica Italiana'
+            },
+            'mobilita': {
+                title: 'Monitoraggio Partecipato & Strade Scolastiche',
+                icon: '🚴',
+                image: '',
+                text: `Dall'emergenza climatica si esce modificando radicalmente le abitudini quotidiane. <strong>FIAB Italia</strong> ha rilanciato i progetti di <em>citizen science</em> legati alla sicurezza stradale dei più piccoli. Attraverso la mappatura condivisa dei punti critici stradali adiacenti ai complessi scolastici, le famiglie indicano alle amministrazioni dove intervenire.<br><br>L'obiettivo è la diffusione delle <strong>"Strade Scolastiche"</strong> – aree interdette al traffico veicolare privato – supportando la campagna internazionale <em>Streets For Kids</em>. Limitare l'auto nei percorsi casa-scuola non solo abbatte localmente i livelli di polveri sottili (<strong>PM2.5</strong> e <strong>PM10</strong>), ma restituisce ai bambini autonomia di movimento e spazi pubblici vitali. Ridisegnare lo spazio urbano partendo dai minori è il primo passo per scardinare la dipendenza strutturale dall'auto privata.`,
+                source: 'FIAB Italia'
+            },
+            'circolarita': {
+                title: 'Stop UE a Microplastiche e Glitter',
+                icon: '🧼',
+                image: '',
+                text: `Il mese di maggio 2026 segna una svolta per la tutela di mari e fiumi. È entrato in vigore il nuovo regolamento UE che vieta l'utilizzo di microplastiche e ingredienti tossici nei cosmetici da risciacquo e spray. Tra le sostanze bandite spiccano il colorante all'argento chimico (<strong>CI 77820</strong>) e l'<strong>Hexyl Salicylate</strong>, usati in smalti, gel e creme.<br><br>Questo bando rappresenta una vittoria contro l'inquinamento invisibile. Le microplastiche superano i depuratori, entrano nella catena trofica e arrivano sulle nostre tavole. Il passaggio a glitter minerali non plastici spinge l'industria verso modelli acutenti di <strong>chimica verde</strong> ed ecodesign del prodotto.`,
+                source: 'Greenme.it'
+            },
+            'innovazione': {
+                title: 'Progetto RootNet: Il Potere delle Micorrize',
+                icon: '🧪',
+                image: '/edited-image.png',
+                text: `Un esempio straordinario di innovazione arriva dalle Marche. L'Istituto Leopardi di Recanati ha vinto il premio <strong>Mad for Science 2026</strong> con il progetto <strong>"RootNet"</strong>. Il team ha ottenuto un finanziamento di <strong>75.000 €</strong> per il laboratorio scolastico.<br><br>La ricerca utilizza funghi micorrizici autoctoni che aiutano le radici ad assorbire acqua e nutrienti anche in condizioni di forte aridità. Approccio circolare: i substrati sono ricavati da scarti organici agricoli. Una biotecnologia a basso costo per difendere i suoli minacciati dalla desertificazione, riducendo il ricorso a fertilizzanti chimici di sintesi.`,
+                source: 'La Repubblica'
+            },
+            'biodiversita': {
+                title: 'Salvare i Corridoi Fluviali per la Lontra',
+                icon: '🦦',
+                image: '',
+                text: `In occasione della Giornata Mondiale della Lontra (26 maggio), il <strong>WWF Italia</strong> ha pubblicato un focus sullo stato di conservazione del mammifero. In lenta espansione, la lontra necessita di ecosistemi fluviali integri per sopravvivere a lungo termine.<br><br>Fiumi sani, liberi da sbarramenti obsoleti e protetti da foreste ripariali, sono l'unica garanzia. Le minacce principali rimangono la frammentazione dell'habitat e l'inquinamento. Promuovere <em>Nature-Based Solutions</em> non solo tutela la fauna, ma migliora la resilienza dei territori contro il rischio idrogeologico, ricaricando le falde nei periodi di siccità.`,
+                source: 'WWF Italia'
+            }
+        };
+
+        function handleTabImageError(topic) {
+            const imgEl = document.getElementById(`tab-img-${topic}`);
+            const fallbackEl = document.getElementById(`tab-fallback-${topic}`);
+            if (imgEl) imgEl.classList.add('hidden');
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+        }
+
+        // Funzione per cambiare scheda attiva (aggiorna la UI e i contenuti associati)
+        function switchTab(topic) {
+            const data = contentData[topic];
+            const contentDiv = document.getElementById('tab-content');
+            
+            // Aggiorna UI Bottoni
+            document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+                btn.classList.remove('tab-active');
+            });
+            document.getElementById(`btn-${topic}`).classList.add('tab-active');
+
+            // Generazione del blocco immagine / fallback
+            let imgHTML = '';
+            if (data.image) {
+                imgHTML = `
+                    <div class="relative w-full h-80 rounded-2xl overflow-hidden mb-6 shadow-md border border-slate-100 bg-slate-950">
+                        <img id="tab-img-${topic}" src="${data.image}" class="w-full h-full object-cover transition-transform duration-700 hover:scale-105" onerror="handleTabImageError('${topic}')">
+                        <div id="tab-fallback-${topic}" class="hidden absolute inset-0 bg-gradient-to-tr from-slate-900 via-emerald-950 to-emerald-900 flex flex-col justify-center items-center text-center p-6 text-white">
+                            <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+                                <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.468 5.99 5.99 0 0 0-1.925-3.547 5.975 5.975 0 0 0-2.132-1.251 3.75 3.75 0 0 0-5.305 3.079 3.75 3.75 0 0 0 1.905 3.513M12 18a3.75 3.75 0 0 0-.495-7.468A5.99 5.99 0 0 0 9.58 7c-.328-.153-.675-.258-1.034-.31M12 18c0-.665-.084-1.308-.241-1.918M12 18H5.25A2.25 2.25 0 0 1 3 15.75v-1.5M12 18h6.75a2.25 2.25 0 0 0 2.25-2.25v-1.5M11.759 16.082a5.976 5.976 0 0 1-.413-1.082M18 13.5a3.75 3.75 0 1 0-7.5 0 3.75 3.75 0 0 0 7.5 0Z" />
+                                </svg>
+                            </div>
+                            <h4 class="text-xl font-bold text-emerald-200 mb-1">Rete Simbiotica RootNet</h4>
+                            <p class="text-sm text-slate-300 max-w-md">Interazione microscopica tra le radici delle piante e la rete di funghi micorrizici che amplifica l'assorbimento di nutrienti e acqua.</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            contentDiv.innerHTML = `
+                <div class="fade-in">
+                    ${imgHTML}
+                    <div class="flex items-center space-x-3 mb-4">
+                        <span class="text-3xl">${data.icon}</span>
+                        <h3 class="text-2xl font-bold text-slate-800">${data.title}</h3>
+                    </div>
+                    <div class="prose prose-slate max-w-none">
+                        <p class="text-slate-600 leading-relaxed text-lg">${data.text}</p>
+                    </div>
+                    <div class="mt-8 pt-4 border-t border-slate-100 flex justify-between items-center">
+                        <span class="text-sm font-semibold text-emerald-600">Fonte: ${data.source}</span>
+                        <button onclick="openDetail('${topic}')" class="px-4 py-2 bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 text-xs font-bold rounded-lg transition-colors uppercase tracking-widest">Approfondisci</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function fetchGeminiWithRetry(url, payload, retries = 3, delay = 1000) {
+            let lastError;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            model: new URL(url, window.location.href).searchParams.get('model'),
+                            action: new URL(url, window.location.href).searchParams.get('action'),
+                            payload
+                        })
+                    });
+                    if (response.ok) return response;
+
+                    const errorText = await response.text();
+                    lastError = new Error(`Gemini API ${response.status}: ${errorText}`);
+                    lastError.status = response.status;
+                    console.error(lastError);
+
+                    // Riprovare non aiuta per chiavi non valide, payload errati o permessi mancanti.
+                    if (response.status < 500 && response.status !== 429) {
+                        throw lastError;
+                    }
+                } catch (e) {
+                    lastError = e;
+                    console.warn(`Tentativo di chiamata fallito (${i+1}/${retries}). Errore:`, e);
+
+                    if (e.status < 500 && e.status !== 429) {
+                        break;
+                    }
+                }
+                if (i < retries - 1) {
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2; // Raddoppia l'attesa (exponential backoff)
+                }
+            }
+            throw lastError || new Error("Impossibile connettersi ai server Gemini. Riprova più tardi.");
+        }
+
+        let currentGeneratedText = '';
+
+        // Funzione per l'approfondimento basato su Google Search Grounding
+        async function openDetail(topic) {
+            const data = contentData[topic];
+            const modal = document.getElementById('detail-modal');
+            const loading = document.getElementById('modal-loading');
+            const body = document.getElementById('modal-body');
+            const sourcesDiv = document.getElementById('modal-sources');
+            const sourcesList = document.getElementById('sources-list');
+            let detailError;
+
+            // Setup testi iniziali nel modal
+            document.getElementById('modal-icon').innerText = data.icon;
+            document.getElementById('modal-title').innerText = data.title;
+            
+            // Mostra Modal con animazione d'ingresso
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.modal-content').classList.remove('scale-95');
+            }, 50);
+
+            // Mostra subito l'approfondimento locale; Gemini lo arricchisce appena disponibile.
+            loading.classList.add('hidden');
+            body.classList.remove('hidden');
+            sourcesDiv.classList.add('hidden');
+            body.innerHTML = `
+                <p class="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                    Aggiornamento IA in corso. Nel frattempo puoi leggere la versione archivio.
+                </p>
+                <p class="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-3">Approfondimento archivio</p>
+                <p class="mt-4 font-semibold text-slate-800">${data.title}</p>
+                <p class="text-slate-600 mt-2">${data.text}</p>
+            `;
+            sourcesList.innerHTML = '';
+            currentGeneratedText = data.text;
+
+            // Prompt per la generazione basata su Search Grounding
+            const systemPrompt = `Agisci in qualità di giornalista scientifico di Redattore Green 360. Fornisci un approfondimento estremamente strutturato, interessante e scientificamente rigoroso in lingua italiana sul tema indicato. Utilizza una formattazione chiara e paragrafi accattivanti. Non usare notazioni markdown complesse, ma puoi usare grassetti e paragrafi.`;
+            const userQuery = `Scrivi un articolo scientifico dettagliato di approfondimento sul tema: "${data.title}" nel contesto italiano dell'anno 2026. Menziona l'importanza di fonti come ${data.source}. Fornisci dati stimolanti, cause fisiche/ecologiche e scenari di innovazione futura.`;
+
+            // Configurazione della chiamata al modello
+            const apiUrl = getGeminiApiUrl("gemini-3-flash-preview", "generateContent");
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            function showGeneratedDetail(candidate, notice = '') {
+                const rawText = candidate?.content?.parts?.[0]?.text;
+                if (!rawText) return false;
+
+                currentGeneratedText = rawText;
+
+                let formattedHTML = rawText
+                    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\n\n/g, '</p><p class="mb-4 text-slate-600 leading-relaxed">')
+                    .replace(/\n/g, '<br>');
+
+                formattedHTML = `<p class="mb-4 text-slate-600 leading-relaxed">${formattedHTML}</p>`;
+                body.innerHTML = notice + formattedHTML;
+
+                const attributions = candidate.groundingMetadata?.groundingAttributions;
+                if (attributions && attributions.length > 0) {
+                    attributions.forEach(attr => {
+                        if (attr.web?.uri && attr.web?.title) {
+                            const li = document.createElement('li');
+                            li.innerHTML = `<a href="${attr.web.uri}" target="_blank" class="hover:underline font-medium flex items-center space-x-1">
+                                <span>🌐</span>
+                                <span>${attr.web.title}</span>
+                            </a>`;
+                            sourcesList.appendChild(li);
+                        }
+                    });
+                    sourcesDiv.classList.remove('hidden');
+                }
+
+                loading.classList.add('hidden');
+                body.classList.remove('hidden');
+                return true;
+            }
+
+            try {
+                const response = await fetchGeminiWithRetry(apiUrl, payload);
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (showGeneratedDetail(candidate)) return;
+            } catch (err) {
+                console.error(err);
+                detailError = err;
+            }
+
+            // Se la quota di Google Search è terminata, usa comunque Gemini senza grounding web.
+            try {
+                const fallbackPayload = {
+                    contents: payload.contents,
+                    systemInstruction: payload.systemInstruction
+                };
+                const response = await fetchGeminiWithRetry(apiUrl, fallbackPayload, 1);
+                const result = await response.json();
+                const notice = `
+                    <p class="mb-4 rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-700">
+                        Approfondimento generato dall'IA senza ricerca web aggiornata.
+                    </p>
+                `;
+                if (showGeneratedDetail(result.candidates?.[0], notice)) return;
+            } catch (err) {
+                console.error(err);
+                detailError = err;
+            }
+
+            // Mantiene visibile il testo locale se Gemini non è disponibile.
+            loading.classList.add('hidden');
+            body.insertAdjacentHTML('afterbegin', `
+                <p class="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                    Versione IA temporaneamente non disponibile. È mostrato l'approfondimento archivio.<br>
+                    <span class="font-mono">${escapeHTML(getGeminiErrorMessage(detailError))}</span>
+                </p>
+            `);
+        }
+
+        let chatHistory = [];
+
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chat-input');
+            const chatBox = document.getElementById('chat-messages');
+            const messageText = inputEl.value.trim();
+
+            if (!messageText) return;
+
+            // Renderizza messaggio utente
+            const userMsg = document.createElement('div');
+            userMsg.className = "bg-emerald-600 text-white p-3 rounded-2xl max-w-[85%] text-sm self-end ml-auto fade-in shadow-sm";
+            userMsg.innerText = messageText;
+            chatBox.appendChild(userMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            inputEl.value = '';
+
+            // Aggiungi al record di conversazione
+            chatHistory.push({ role: 'user', parts: [{ text: messageText }] });
+
+            // Messaggio di attesa temporaneo
+            const waitingMsg = document.createElement('div');
+            waitingMsg.id = 'chat-waiting';
+            waitingMsg.className = "bg-slate-100 text-slate-400 p-3 rounded-2xl max-w-[85%] text-sm self-start animate-pulse";
+            waitingMsg.innerText = "L'Editor sta elaborando la tua risposta...";
+            chatBox.appendChild(waitingMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // Chiamata API Gemini
+            const apiUrl = getGeminiApiUrl("gemini-3-flash-preview", "generateContent");
+            const systemPrompt = "Sei l'assistente virtuale del Redattore Green 360, un esperto divulgatore scientifico e climatologo italiano. Rispondi in modo cordiale, rigoroso, educativo e appassionato. Usa le emoji e tieni le risposte corte ed efficaci (massimo 150 parole).";
+
+            const payload = {
+                contents: chatHistory,
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetchGeminiWithRetry(apiUrl, payload);
+                const result = await response.json();
+                const modelText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                document.getElementById('chat-waiting').remove();
+
+                if (modelText) {
+                    const responseMsg = document.createElement('div');
+                    responseMsg.className = "bg-slate-100 text-slate-700 p-3 rounded-2xl max-w-[85%] text-sm self-start fade-in border border-slate-100";
+                    responseMsg.innerHTML = modelText.replace(/\n/g, '<br>');
+                    chatBox.appendChild(responseMsg);
+
+                    // Aggiungi risposta al record
+                    chatHistory.push({ role: 'model', parts: [{ text: modelText }] });
+                }
+            } catch (err) {
+                document.getElementById('chat-waiting').remove();
+                const errorMsg = document.createElement('div');
+                errorMsg.className = "bg-red-50 text-red-700 p-3 rounded-2xl max-w-[85%] text-sm self-start border border-red-100";
+                errorMsg.innerText = `Errore IA: ${getGeminiErrorMessage(err)}`;
+                chatBox.appendChild(errorMsg);
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function generateGreenPlan() {
+            const habit = document.getElementById('planner-habit').value.trim();
+            const level = document.getElementById('planner-level').value;
+            const form = document.getElementById('planner-form');
+            const loading = document.getElementById('planner-loading');
+            const resultBox = document.getElementById('planner-result');
+
+            if (!habit) {
+                alert("Per favore, inserisci un'abitudine da migliorare.");
+                return;
+            }
+
+            form.classList.add('hidden');
+            loading.classList.remove('hidden');
+            resultBox.classList.add('hidden');
+
+            const apiUrl = getGeminiApiUrl("gemini-3-flash-preview", "generateContent");
+            const userQuery = `Crea un piano ecologico pratico e motivazionale in lingua italiana basato su questa abitudine quotidiana non sostenibile: "${habit}". Il mio livello attuale di impegno è "${level}". Fornisci consigli pratici numerati (massimo 3), stima i chili di CO2 risparmiati all'anno con un tono entusiasta e una frase ispiratrice finale.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: "Sei un ecologo professionista ed entusiasta. Fornisci testi asciutti, stimolanti e scientificamente fondati." }] }
+            };
+
+            try {
+                const response = await fetchGeminiWithRetry(apiUrl, payload);
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                loading.classList.add('hidden');
+                if (text) {
+                    resultBox.innerHTML = `
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-slate-800 text-sm">Il tuo Green Plan Su Misura:</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">${text}</p>
+                            <button onclick="resetPlanner()" class="w-full mt-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-2xs uppercase tracking-wider font-bold rounded-lg transition-colors">Crea Nuovo Piano</button>
+                        </div>
+                    `;
+                    resultBox.classList.remove('hidden');
+                }
+            } catch (err) {
+                loading.classList.add('hidden');
+                form.classList.remove('hidden');
+                alert(`Errore IA: ${getGeminiErrorMessage(err)}`);
+            }
+        }
+
+        function resetPlanner() {
+            document.getElementById('planner-result').classList.add('hidden');
+            document.getElementById('planner-form').classList.remove('hidden');
+            document.getElementById('planner-habit').value = '';
+        }
+
+        let activeQuizQuestions = [];
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+
+        async function generateQuiz() {
+            const startBox = document.getElementById('quiz-start');
+            const loading = document.getElementById('quiz-loading');
+            const contentBox = document.getElementById('quiz-content');
+
+            startBox.classList.add('hidden');
+            loading.classList.remove('hidden');
+            contentBox.classList.add('hidden');
+
+            const apiUrl = getGeminiApiUrl("gemini-3-flash-preview", "generateContent");
+
+            const userQuery = "Genera 3 domande scientifiche sulla sostenibilità, sul cambiamento climatico e sull'ecologia in Italia. Fornisci risposte multiple ed una spiegazione per ciascuna.";
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                question: { type: "STRING", description: "Il testo della domanda scientifica." },
+                                options: { 
+                                    type: "ARRAY", 
+                                    items: { type: "STRING" },
+                                    description: "Quattro opzioni di risposta plausibili."
+                                },
+                                answerIndex: { type: "INTEGER", description: "Indice da 0 a 3 della risposta corretta." },
+                                explanation: { type: "STRING", description: "Breve spiegazione scientifica del perché la risposta è corretta." }
+                            },
+                            required: ["question", "options", "answerIndex", "explanation"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchGeminiWithRetry(apiUrl, payload);
+                const result = await response.json();
+                
+                if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                    activeQuizQuestions = JSON.parse(result.candidates[0].content.parts[0].text);
+                    currentQuizIndex = 0;
+                    quizScore = 0;
+                    renderQuizQuestion();
+                }
+            } catch (err) {
+                loading.classList.add('hidden');
+                startBox.classList.remove('hidden');
+                alert(`Errore IA: ${getGeminiErrorMessage(err)}`);
+            }
+        }
+
+        function renderQuizQuestion() {
+            const loading = document.getElementById('quiz-loading');
+            const contentBox = document.getElementById('quiz-content');
+
+            loading.classList.add('hidden');
+            contentBox.classList.remove('hidden');
+
+            const q = activeQuizQuestions[currentQuizIndex];
+            
+            let optionsHTML = '';
+            q.options.forEach((opt, idx) => {
+                optionsHTML += `
+                    <button onclick="submitQuizAnswer(${idx})" class="w-full text-left p-3 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl text-xs font-medium transition-all">
+                        ${opt}
+                    </button>
+                `;
+            });
+
+            contentBox.innerHTML = `
+                <div class="space-y-4 fade-in">
+                    <div class="flex justify-between items-center text-2xs font-semibold text-slate-400 uppercase tracking-widest">
+                        <span>Domanda ${currentQuizIndex + 1} di 3</span>
+                        <span>Punti: ${quizScore}/${currentQuizIndex}</span>
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm leading-snug">${q.question}</h4>
+                    <div class="space-y-2">
+                        ${optionsHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitQuizAnswer(selectedIdx) {
+            const contentBox = document.getElementById('quiz-content');
+            const q = activeQuizQuestions[currentQuizIndex];
+            const isCorrect = selectedIdx === q.answerIndex;
+
+            if (isCorrect) quizScore++;
+
+            let feedbackHTML = `
+                <div class="p-4 ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-red-50 border-red-300 text-red-800'} border rounded-xl text-xs space-y-2 fade-in">
+                    <p class="font-bold">${isCorrect ? '🎉 Corretto!' : '❌ Ops! Risposta errata.'}</p>
+                    <p class="leading-relaxed">${q.explanation}</p>
+                </div>
+            `;
+
+            let actionBtn = '';
+            if (currentQuizIndex < 2) {
+                actionBtn = `<button onclick="nextQuizQuestion()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase tracking-widest shadow-md transition-all">Prossima Domanda</button>`;
+            } else {
+                actionBtn = `<button onclick="showQuizResult()" class="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl text-xs uppercase tracking-widest shadow-md transition-all">Vedi Risultato</button>`;
+            }
+
+            contentBox.innerHTML = `
+                <div class="space-y-4 fade-in">
+                    <h4 class="font-bold text-slate-800 text-sm leading-snug">${q.question}</h4>
+                    <div class="space-y-2 opacity-50 pointer-events-none">
+                        ${q.options.map((o, idx) => `
+                            <div class="p-3 bg-slate-50 border ${idx === q.answerIndex ? 'border-emerald-500 bg-emerald-50 text-emerald-800 font-bold' : 'border-slate-200'} rounded-xl text-xs">
+                                ${o}
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${feedbackHTML}
+                    ${actionBtn}
+                </div>
+            `;
+        }
+
+        function nextQuizQuestion() {
+            currentQuizIndex++;
+            renderQuizQuestion();
+        }
+
+        function showQuizResult() {
+            const contentBox = document.getElementById('quiz-content');
+            contentBox.innerHTML = `
+                <div class="text-center py-8 space-y-4 fade-in">
+                    <span class="text-5xl">🏆</span>
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-lg">Quiz Completato!</h4>
+                        <p class="text-xs text-slate-500">Il tuo punteggio finale è di</p>
+                        <p class="text-3xl font-black text-emerald-600 my-2">${quizScore} / 3</p>
+                    </div>
+                    <p class="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
+                        ${quizScore === 3 ? 'Incredibile! Sei un vero esperto climatico. Condividi queste conoscenze con i tuoi amici!' : 'Ottimo tentativo! Continua a leggere Redattore Green per imparare nuove biotecnologie e innovazioni.'}
+                    </p>
+                    <button onclick="generateQuiz()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs uppercase tracking-widest shadow-md transition-all">Gioca Ancora</button>
+                </div>
+            `;
+        }
+
+        // Generazione dell'immagine con robusto contenimento
+        async function generateImage() {
+            const promptInput = document.getElementById('image-prompt');
+            const placeholder = document.getElementById('image-placeholder');
+            const loading = document.getElementById('image-loading');
+            const imageEl = document.getElementById('generated-image');
+            const infoOverlay = document.getElementById('image-info-overlay');
+            const infoText = document.getElementById('image-info-text');
+            const promptText = promptInput.value.trim();
+
+            if (!promptText) {
+                alert("Inserisci una descrizione dell'immagine.");
+                return;
+            }
+
+            placeholder.classList.add('hidden');
+            loading.classList.remove('hidden');
+            imageEl.classList.add('hidden');
+            infoOverlay.classList.add('hidden');
+
+            const apiUrl = getGeminiApiUrl("imagen-4.0-generate-001", "predict");
+
+            const payload = {
+                instances: [{ prompt: promptText }],
+                parameters: { "sampleCount": 1 }
+            };
+
+            try {
+                const response = await fetchGeminiWithRetry(apiUrl, payload);
+                const result = await response.json();
+                
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                    imageEl.src = imageUrl;
+                    
+                    // Mostra l'immagine e l'overlay di informazioni all'interno del box
+                    loading.classList.add('hidden');
+                    imageEl.classList.remove('hidden');
+                    
+                    infoText.innerText = `AI 4.0: "${promptText}"`;
+                    infoOverlay.classList.remove('hidden');
+                } else {
+                    throw new Error();
+                }
+            } catch (err) {
+                loading.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                alert(`Errore IA: ${getGeminiErrorMessage(err)}`);
+            }
+        }
+
+        // Scarica o salva l'immagine generata
+        function downloadGeneratedImage() {
+            const imageEl = document.getElementById('generated-image');
+            if (imageEl && imageEl.src) {
+                const link = document.createElement('a');
+                link.href = imageEl.src;
+                link.download = 'illustrazione_redattore_green_360.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('.modal-content').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        function copyToClipboard() {
+            const dummy = document.createElement("textarea");
+            document.body.appendChild(dummy);
+            dummy.value = currentGeneratedText || document.getElementById('modal-body').innerText;
+            dummy.select();
+            document.execCommand("copy");
+            document.body.removeChild(dummy);
+            
+            const notify = document.createElement('div');
+            notify.className = "fixed bottom-5 right-5 bg-emerald-600 text-white text-xs px-4 py-2 rounded-lg shadow-lg fade-in z-50 font-bold";
+            notify.innerText = "TESTO COPIATO NEGLI APPUNTI!";
+            document.body.appendChild(notify);
+            setTimeout(() => notify.remove(), 2500);
+        }
+
+        // Inizializzazione Grafico
+        function initChart() {
+            const ctx = document.getElementById('climateChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2003', '2009', '2017', '2022', '2026*'],
+                    datasets: [
+                        {
+                            label: 'Anomalia Nazionale (°C)',
+                            data: [1.87, 1.65, 1.60, 1.83, 1.95],
+                            borderColor: '#3b82f6',
+                            backgroundColor: '#3b82f622',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Anomalia Nord Italia (°C)',
+                            data: [2.01, 1.78, 1.65, 2.25, 2.30],
+                            borderColor: '#ec4899',
+                            backgroundColor: '#ec489922',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } },
+                        tooltip: { backgroundColor: '#1e293b', titleFont: { size: 14 }, bodyFont: { size: 12 } }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: false, 
+                            suggestedMin: 1.4,
+                            grid: { color: '#f1f5f9' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Avvio sul caricamento della pagina
+        window.onload = () => {
+            initChart();
+            switchTab('mobilita');
+        };
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/RG360_010624.html"
+    }
+  ]
+}
